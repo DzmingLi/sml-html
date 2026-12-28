@@ -101,6 +101,16 @@ val rows : default_flow list = map (fn children => P (class "row", children))
 val () = List.app check
   [("paragraph to heading", [], [promote paragraph],
     "", "<h2 class=\"note\" id=\"first\">Read <a href=\"/\">A &amp; B</a></h2>"),
+   ("centered dedication and right-aligned text", [],
+    [CENTER (class "dedication", [P (noAttrs, [TEXT "For A & B"])]),
+     P (class "signature" % alignRight, [EM (noAttrs, [TEXT "Lee"])]),
+     promote (P (alignRight % id "next", [TEXT "Next"]))],
+    "", "<center class=\"dedication\"><p>For A &amp; B</p></center>" ^
+        "<p class=\"signature\" align=\"right\"><em>Lee</em></p><h2 align=\"right\" id=\"next\">Next</h2>"),
+   ("alignment inside a heading group", [],
+    [HGROUP (noAttrs, [], HEADING (Level1, alignRight, [TEXT "Notes"]),
+             [GROUP_P (alignRight, [TEXT "Lee"])])],
+    "", "<hgroup><h1 align=\"right\">Notes</h1><p align=\"right\">Lee</p></hgroup>"),
    ("replace a child of a transparent link", [], [promoteInsideLink card],
     "", "<a href=\"/post/\" class=\"card\"><h2 lang=\"en\">Notes</h2><div><p>Text</p></div></a>")]
 
@@ -221,6 +231,10 @@ val () = List.app check
                   TEXT "x", SUB (noAttrs, [TEXT "i"]), SUP (noAttrs, [TEXT "2"])])],
     "", "<p><em class=\"stress\">A <strong>B &amp; C</strong></em><small><s>old</s></small>" ^
         "<u><mark>word</mark></u>x<sub>i</sub><sup>2</sup></p>"),
+   ("foreign phrase and stress emphasis", [],
+    [P (noAttrs, [TEXT "Say ", I (lang "fr", [TEXT "bonjour"]), TEXT " ",
+                  EM (noAttrs, [TEXT "first"]), TEXT "."])],
+    "", "<p>Say <i lang=\"fr\">bonjour</i> <em>first</em>.</p>"),
    ("citations and terms", [],
     [DFN (id "ml", [ABBR (title "Standard ML", [TEXT "SML"])]),
      Q (cite "/source?a=1&b=2", [EM (noAttrs, [TEXT "words"])]), CITE (noAttrs, [TEXT "Source"]),

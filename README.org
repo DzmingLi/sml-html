@@ -16,7 +16,7 @@ The library targets the [[https://html.spec.whatwg.org/multipage/][HTML Living S
 - Repeated attributes are preserved in parsed markup; browsers use the first occurrence.
 - Runtime authoring restrictions on parsed or printed markup are left to the browser; the type checker covers construction.
 - Named and numeric character references must end with a semicolon, and Windows-1252 numeric remapping is not applied.
-- Obsolete HTML4 presentational elements and attributes are not part of the interface.
+- The library supports two [[*Text alignment][text alignment]] extensions that the standard lists as [[https://html.spec.whatwg.org/multipage/obsolete.html#non-conforming-features][obsolete]].
 
 * Build a page
 
@@ -35,6 +35,22 @@ Like [[https://github.com/smlnj/smlnj/blob/main/smlnj-lib/HTML4/html4.sig][SML/N
 Use ~HTMLPrint.render~ for a single flow node and ~HTMLPrint.document~ for a whole page.
 
 The [[file:example.sml][complete example]] opens ~HTML~ and ~HTMLAttrs~ inside a ~let~ to keep the names local. The snippets here share the first ~open~ declaration and can be read in sequence.
+
+** Text alignment
+
+Position can help a reader recognize a dedication or a signature. Use ~CENTER~ to center a block and ~alignRight~ to put a signature on the right.
+
+#+begin_src sml
+val dedication : default_flow = CENTER (noAttrs, [P (noAttrs, [TEXT "For A & B"])])
+val signedBy : default_flow = P (class "signature" % alignRight, [TEXT "Lee"])
+#+end_src
+
+#+begin_src html
+<center><p>For A &amp; B</p></center>
+<p class="signature" align="right">Lee</p>
+#+end_src
+
+~CENTER~ takes global attributes and flow children, like ~DIV~. A ~<center>~ start tag closes an open paragraph. The ~alignRight~ setter writes only ~align="right"~. Paragraphs and headings share this attribute so that [[*Inspect and transform nodes][promoting a paragraph]] preserves its alignment. When reading HTML, the parser keeps the original attribute value.
 
 * Modules
 
@@ -89,7 +105,7 @@ val cardHtml = HTMLPrint.render (promoteInsideLink card)
 
 The children keep their original types. Rebuilding ~A~ still excludes interactive descendants. A pattern such as ~TEXT s~ gives you the original string, including any ampersands. Rendering escapes the string.
 
-~attributes intro~ returns the name-value pairs in source order. Use ~headAttributes~ on head elements and ~globalAttributes~ on a set of global attributes obtained by pattern matching. Reuse the original checked attributes when building another node. The compiler rejects plain lists of name-value pairs as constructor arguments.
+~attributes intro~ returns the name-value pairs in source order. Use ~headAttributes~ on head elements and ~globalAttributes~ on a set of global attributes obtained by pattern matching. For ~P~ and headings, use ~HTMLAttrs.toList~ on the matched attributes because their type also allows ~alignRight~. Reuse the original checked attributes when building another node. The compiler rejects plain lists of name-value pairs as constructor arguments.
 
 * Parse a document
 
@@ -421,7 +437,19 @@ Inside a row group such as ~TBODY~, use ~ROW_TEMPLATE~ or ~ROW_SCRIPT~ between r
 
 * Text-level elements
 
-Use ~EM~ for [[https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-em-element][stress emphasis]] and ~STRONG~ for [[https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-strong-element][importance]]. Both take phrasing children. ~BR~ and ~WBR~ take only attributes.
+Use [[https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-i-element][~I~]] for a change of voice, a technical term, or a foreign phrase. Use ~EM~ for [[https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-em-element][stress emphasis]]. In this sentence ~I~ marks the French greeting and ~EM~ tells the reader which word to stress.
+
+#+begin_src sml
+val greeting : default_flow =
+  P (noAttrs, [TEXT "Say ", I (lang "fr", [TEXT "bonjour"]), TEXT " ",
+               EM (noAttrs, [TEXT "first"]), TEXT "."])
+#+end_src
+
+#+begin_src html
+<p>Say <i lang="fr">bonjour</i> <em>first</em>.</p>
+#+end_src
+
+Use ~STRONG~ for [[https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-strong-element][importance]]. Like ~I~ and ~EM~, it takes phrasing children. ~BR~ and ~WBR~ take only attributes.
 
 #+begin_src sml
 val warning : default_flow =
@@ -903,6 +931,7 @@ The ~width~ and ~height~ functions take integers. The renderer writes an HTML mi
 | =SCRIPT= and variants       | See [[*Scripts and fallback content][scripts and fallback content]].                                                                                       |
 | =STYLE=                     | ~media~ and ~blockingRender~                                                                                                                               |
 | =META=                      | ~utf8~ alone, or ~content~ together with ~name~, ~httpEquiv~ or ~metaItemProp~. Also accepts ~media~.                                                      |
+| =P=, =H1= through =H6=      | ~alignRight~, including ~GROUP_P~ and ~HEADING~ inside ~HGROUP~. See [[*Text alignment][text alignment]].                                                |
 | =Q=                         | ~cite~ on both ~Q~ and ~BLOCKQUOTE~                                                                                                                        |
 | =DATA=                      | Requires ~value~.                                                                                                                                          |
 | =INS= and =DEL=             | ~cite~ and ~datetime~                                                                                                                                      |

@@ -280,8 +280,7 @@ struct
 
   fun headingGroup phrasing template attrs children =
     let
-      fun inline a xs = (Read.globals a, map phrasing xs)
-      fun extra (Element ("p", a, xs)) = GROUP_P (inline a xs)
+      fun extra (Element ("p", a, xs)) = GROUP_P (Read.aligned a, map phrasing xs)
         | extra (Element ("script", a, xs)) = GROUP_SCRIPT (script a xs)
         | extra (Element ("template", a, xs)) = GROUP_TEMPLATE (Read.templateAttrs a, template xs)
         | extra _ = invalid "Expected a paragraph, script or template in HGROUP"
@@ -292,7 +291,7 @@ struct
       fun scan ((node as Element (name, a, xs)) :: rest) acc =
             (case level name of
                SOME n => HGROUP (Read.globals attrs, rev acc,
-                                 HEADING (n, Read.globals a, map phrasing xs), map extra rest)
+                                 HEADING (n, Read.aligned a, map phrasing xs), map extra rest)
              | NONE => scan rest (extra node :: acc))
         | scan _ _ = invalid "HGROUP requires one heading"
     in scan (elements children) [] end
@@ -462,7 +461,7 @@ struct
     | item _ _ _ _ = invalid "Expected a list item"
 
   fun heading phrasing template other node =
-    let fun inline attrs children = (Read.globals attrs, map phrasing children)
+    let fun inline attrs children = (Read.aligned attrs, map phrasing children)
     in
       case node of
         Element ("h1", a, xs) => H1 (inline a xs)
@@ -483,7 +482,6 @@ struct
   fun block flow phrasing template form other node =
     let
       fun blocks attrs children = (Read.globals attrs, map flow children)
-      fun inline attrs children = (Read.globals attrs, map phrasing children)
       (* Each group still needs a term and a description, even if it
          contains arbitrarily many script-supporting elements. *)
       fun takeRun name convert nodes =
@@ -529,8 +527,8 @@ struct
         end
     in
       case node of
-        Element ("p", a, xs) => P (inline a xs)
-      | Element ("pre", a, xs) => PRE (inline a xs)
+        Element ("p", a, xs) => P (Read.aligned a, map phrasing xs)
+      | Element ("pre", a, xs) => PRE (Read.globals a, map phrasing xs)
       | Element ("address", a, xs) => ADDRESS (blocks a xs)
       | Element ("search", a, xs) => SEARCH (blocks a xs)
       | Element ("hr", a, []) => HR (Read.globals a)
@@ -557,6 +555,7 @@ struct
       | Element ("article", a, xs) => ARTICLE (blocks a xs)
       | Element ("footer", a, xs) => FOOTER (blocks a xs)
       | Element ("div", a, xs) => DIV (blocks a xs)
+      | Element ("center", a, xs) => CENTER (blocks a xs)
       | Element ("dialog", a, xs) => DIALOG (Read.dialog a, map flow xs)
       | Element ("figure", a, xs) => figure flow a xs
       | Element ("blockquote", a, xs) => BLOCKQUOTE (Read.quote a, map flow xs)

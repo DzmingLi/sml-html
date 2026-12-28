@@ -32,7 +32,11 @@ sig
      so it also fits a summary alongside phrasing content. *)
   type ('category, 'headings) block_element_attrs =
     (unit, (flow_content * flow_content) * ('category * 'headings), HTMLAttrs.optional) HTMLAttrs.attributes
+  (* P and H1 through H6 share attributes so a matched paragraph can
+     still be promoted to a heading without losing its alignment. *)
   type ('category, 'headings) heading_attrs =
+    (('category * flow_content) * ('category * 'headings)) HTMLAttrs.aligned_attrs
+  type ('category, 'headings) hgroup_attrs =
     (unit, ('category * flow_content) * ('category * 'headings), HTMLAttrs.optional) HTMLAttrs.attributes
   type 'category block_attrs = ('category, 'category) block_element_attrs
   type 'content_category ruby_attrs =
@@ -308,7 +312,7 @@ sig
     | H6 of ('content_category, 'heading_context) heading_attrs *
             (phrasing_content, phrasing_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
     | HR of ('content_category, 'heading_context) block_element_attrs
-    | HGROUP of ('content_category, 'heading_context) heading_attrs *
+    | HGROUP of ('content_category, 'heading_context) hgroup_attrs *
                 ('interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) heading_extra_in list *
                 ('interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) heading_in *
                 ('interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) heading_extra_in list
@@ -342,7 +346,7 @@ sig
                   ('content_category * 'interactive_policy)) HTMLAttrs.details_attrs *
                  ('interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) summary_in *
                  (flow_content, flow_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
-    | P of ('content_category, 'heading_context) block_element_attrs *
+    | P of ((flow_content * flow_content) * ('content_category * 'heading_context)) HTMLAttrs.aligned_attrs *
            (phrasing_content, phrasing_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
     | PRE of ('content_category, 'heading_context) block_element_attrs *
              (phrasing_content, phrasing_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
@@ -373,6 +377,8 @@ sig
                 (flow_content, flow_content, 'interactive_policy, 'form_context, 'label_context, excluded, 'dfn, 'progress, 'media) element list
     | DIV of ('content_category, 'heading_context) block_element_attrs *
              (flow_content, flow_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
+    | CENTER of ('content_category, 'heading_context) block_element_attrs *
+                (flow_content, flow_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
     | DIALOG of ((flow_content * flow_content) * ('content_category * 'heading_context)) HTMLAttrs.dialog_attrs *
                 (flow_content, flow_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
     | FIGURE of ('content_category, 'heading_context) block_element_attrs *
@@ -402,10 +408,10 @@ sig
     | FIGCAPTION of caption_position * global_attrs *
                     (flow_content, flow_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
   and ('interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) heading_in =
-      HEADING of heading_level * global_attrs *
+      HEADING of heading_level * (unit * unit) HTMLAttrs.aligned_attrs *
                  (phrasing_content, phrasing_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
   and ('interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) heading_extra_in =
-      GROUP_P of global_attrs *
+      GROUP_P of (unit * unit) HTMLAttrs.aligned_attrs *
                  (phrasing_content, phrasing_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
     | GROUP_SCRIPT of (scripts_only, unit) metadata
     | GROUP_TEMPLATE of (unit * unit) HTMLAttrs.template_attrs * template_content
@@ -567,6 +573,8 @@ struct
   type ('category, 'headings) block_element_attrs =
     (unit, (flow_content * flow_content) * ('category * 'headings), optional) attributes
   type ('category, 'headings) heading_attrs =
+    (('category * flow_content) * ('category * 'headings)) aligned_attrs
+  type ('category, 'headings) hgroup_attrs =
     (unit, ('category * flow_content) * ('category * 'headings), optional) attributes
   type 'category block_attrs = ('category, 'category) block_element_attrs
   type 'content_category ruby_attrs =
@@ -833,7 +841,7 @@ struct
     | H6 of ('content_category, 'heading_context) heading_attrs *
             (phrasing_content, phrasing_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
     | HR of ('content_category, 'heading_context) block_element_attrs
-    | HGROUP of ('content_category, 'heading_context) heading_attrs *
+    | HGROUP of ('content_category, 'heading_context) hgroup_attrs *
                 ('interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) heading_extra_in list *
                 ('interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) heading_in *
                 ('interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) heading_extra_in list
@@ -866,7 +874,7 @@ struct
                   ('content_category * 'interactive_policy)) details_attrs *
                  ('interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) summary_in *
                  (flow_content, flow_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
-    | P of ('content_category, 'heading_context) block_element_attrs *
+    | P of ((flow_content * flow_content) * ('content_category * 'heading_context)) aligned_attrs *
            (phrasing_content, phrasing_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
     | PRE of ('content_category, 'heading_context) block_element_attrs *
              (phrasing_content, phrasing_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
@@ -897,6 +905,8 @@ struct
                 (flow_content, flow_content, 'interactive_policy, 'form_context, 'label_context, excluded, 'dfn, 'progress, 'media) element list
     | DIV of ('content_category, 'heading_context) block_element_attrs *
              (flow_content, flow_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
+    | CENTER of ('content_category, 'heading_context) block_element_attrs *
+                (flow_content, flow_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
     | DIALOG of ((flow_content * flow_content) * ('content_category * 'heading_context)) dialog_attrs *
                 (flow_content, flow_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
     | FIGURE of ('content_category, 'heading_context) block_element_attrs *
@@ -926,10 +936,10 @@ struct
     | FIGCAPTION of caption_position * global_attrs *
                     (flow_content, flow_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
   and ('interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) heading_in =
-      HEADING of heading_level * global_attrs *
+      HEADING of heading_level * (unit * unit) aligned_attrs *
                  (phrasing_content, phrasing_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
   and ('interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) heading_extra_in =
-      GROUP_P of global_attrs *
+      GROUP_P of (unit * unit) aligned_attrs *
                  (phrasing_content, phrasing_content, 'interactive_policy, 'form_context, 'label_context, 'region, 'dfn, 'progress, 'media) element list
     | GROUP_SCRIPT of (scripts_only, unit) metadata
     | GROUP_TEMPLATE of (unit * unit) template_attrs * template_content
@@ -1128,6 +1138,7 @@ struct
     | attributes (ARTICLE (attrs, _)) = toList attrs
     | attributes (FOOTER (attrs, _)) = toList attrs
     | attributes (DIV (attrs, _)) = toList attrs
+    | attributes (CENTER (attrs, _)) = toList attrs
     | attributes (DIALOG (attrs, _)) = toList attrs
     | attributes (FIGURE (attrs, _, _)) = toList attrs
     | attributes (BLOCKQUOTE (attrs, _)) = toList attrs

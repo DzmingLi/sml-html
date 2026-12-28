@@ -304,6 +304,7 @@ struct
               | ARTICLE args => container flow "article" args
               | FOOTER args => container flow "footer" args
               | DIV args => container flow "div" args
+              | CENTER args => container flow "center" args
               | DIALOG args => container flow "dialog" args
               | FIGURE (attrs, caption, xs) => container (figure caption) "figure" (attrs, xs)
               | BLOCKQUOTE args => container flow "blockquote" args

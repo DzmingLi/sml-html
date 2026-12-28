@@ -77,12 +77,19 @@ val () =
           if HTMLPrint.render (H2 args) = "<h2 class=\"note\">One</h2>" then ()
           else raise Fail "transformation of a parsed paragraph"
       | _ => raise Fail "implied document elements"
+    val () =
+      case parse "<CENTER id=note><P ALIGN=RIGHT>Lee</CENTER>" of
+        HTML (_, _, BODY (_, [c as CENTER (_, [p as P (_, [TEXT "Lee"])])])) =>
+          if attributes c = [("id","note")] andalso attributes p = [("align","RIGHT")]
+          then () else raise Fail "alignment attributes"
+      | _ => raise Fail "centered paragraph"
     (* Omitted paragraph ends must produce the same siblings as explicit ones. *)
     fun sameParagraphs (short, full) =
       if read short = read full andalso HTMLPrint.toString (parse short) = HTMLPrint.toString (parse full)
       then () else raise Fail ("paragraph boundaries in " ^ short)
     val () = List.app sameParagraphs
       [("<p>One<p>Two</p>", "<p>One</p><p>Two</p>"),
+       ("<p>One<center>Two</center>", "<p>One</p><center>Two</center>"),
        ("<a><p>One</a>", "<a><p>One</p></a>"),
        ("<P id=a>One <b>A</b>\n<!-- gap --><p class=b>Two",
         "<p id=a>One <b>A</b>\n</p><p class=b>Two</p>"),
@@ -130,6 +137,8 @@ val () =
       case HTMLParser.fromString s of NONE => () | SOME _ => raise Fail ("accepted " ^ s)
   in List.app reject
     ["<em><p>block</p></em>", "<br></br>", "<wbr>abc</wbr>",
+     "<em><center>block</center></em>", "<a><center><button>nested</button></center></a>",
+     "<form><center><form></form></center></form>",
      "<p><ins><div>block</div></ins></p>", "<a><strong><a>X</a></strong></a>",
      "<time><em>2026</em></time>", "<rt>reading</rt>", "<rp>(</rp>",
      "<ruby>A<rp><em>(</em></rp><rt>X<rp>)</ruby>", "<ruby>A<rt><p>X</p></rt></ruby>"]

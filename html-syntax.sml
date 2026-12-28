@@ -31,7 +31,7 @@ struct
   (* These start tags end an open paragraph before a new block begins. *)
   fun closesParagraph name =
         List.exists (fn tag => name = tag)
-          ["address", "article", "aside", "blockquote", "details", "dialog",
+          ["address", "article", "aside", "blockquote", "center", "details", "dialog",
            "div", "dl", "fieldset", "figcaption", "figure", "footer", "form",
            "h1", "h2", "h3", "h4", "h5", "h6", "header", "hgroup", "hr",
            "main", "menu", "nav", "ol", "pre", "search", "section", "table", "ul"]

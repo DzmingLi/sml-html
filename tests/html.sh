@@ -73,10 +73,15 @@ reject 'A (noAttrs, [fragment [BUTTON (noAttrs, [TEXT "click"])]])'
 # Attribute names, value types, and permitted elements
 reject 'A ([("href","/")], [])'
 reject 'P (href "/", [])'
+reject 'DIV (alignRight, [])'
+reject 'SPAN (alignRight, [])'
+reject 'CENTER (alignRight, [])'
+reject 'HGROUP (alignRight, [], HEADING (Level1, noAttrs, []), [])'
 reject 'A (mimeType "text/plain" % width 1, [TEXT "text"])'
 # Duplicate attributes, including those separated by other attributes
 reject 'A (href "/" % class "nav" % href "/posts/", [])'
 reject 'P (class "a" % id "b" % class "c", [])'
+reject 'P (alignRight % id "a" % alignRight, [])'
 reject 'P ((class "x" % noAttrs) % (noAttrs % class "y"), [])'
 # Required and mutually exclusive attributes
 reject 'IMG noAttrs'
@@ -89,6 +94,9 @@ reject 'HTMLPrint.render (HTML.P (HTMLAttrs.noAttrs, [P (noAttrs, [TEXT "nested"
 # Check exposed constructors and reuse of attributes after pattern matching.
 reject 'P ([("href", "/")], [])'
 reject 'P (noAttrs, [P (noAttrs, [])])'
+reject 'P (noAttrs, [CENTER (noAttrs, [])])'
+reject 'A (noAttrs, [CENTER (noAttrs, [BUTTON (noAttrs, [])])])'
+reject 'FORM (noAttrs, [CENTER (noAttrs, [FORM (noAttrs, [])])])'
 reject 'case DD (noAttrs, [A (noAttrs, [TEXT "x"])]) of DD args => A (noAttrs, [DL (noAttrs, [descriptionPair (DT (noAttrs, [TEXT "x"]), DD args)])])'
 # Image source alternatives, element-specific attributes and interactive images.
 reject 'IMG (alt "")'

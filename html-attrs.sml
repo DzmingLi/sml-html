@@ -17,6 +17,7 @@ sig
   type name and content_value and placeholder and datetime and label_for
   type srcset and sizes and media and target and download and ping
   type data_value and citation
+  type aligned_tag
   type integrity and blocking and use_map and is_map and controls
   type ordered_list and item_value
   type list_start and reversed and is_open and span
@@ -452,6 +453,9 @@ sig
     ((label_for * 'second_name * 'third_name * 'fourth_name) * 'extra_names,
      'free, 'used, 'placement, 'globals, 'extra, 'second, 'third, 'fourth,
      'first_in, 'second_check, 'first_out) first_attr
+  val alignRight :
+    (aligned_tag, 'free, 'used, 'placement, 'globals, 'extra, 'second, 'third, 'fourth,
+     'first_check, 'second_check, 'first_check) first_attr
 
   val cite : string ->
     (('first_name * citation * 'third_name * 'fourth_name) * 'extra_names,
@@ -1147,6 +1151,7 @@ sig
 
   type 'base basic = 'base * unit
   type global_attrs = (unit, unit * unit, optional) attributes
+  type 'placement aligned_attrs = (aligned_tag, 'placement, optional) attributes
   type math_attrs = ((math_display * alt_text * math_namespace * display_style) basic,
                      unit * unit, optional) attributes
   type time_attrs = ((datetime * unit * unit * unit) basic, unit * unit, optional) attributes
@@ -1355,6 +1360,7 @@ structure HTMLAttrsInternal :> sig
     val body : fields -> body_attrs
     val dialog : fields -> ('place * 'place) dialog_attrs
     val globals : fields -> (unit, 'place * 'place, optional) attributes
+    val aligned : fields -> ('place * 'place) aligned_attrs
     val math : fields -> math_attrs
     val time : fields -> time_attrs
     val datedTime : fields -> dated_time_attrs
@@ -1433,6 +1439,7 @@ struct
   type name = unit and content_value = unit and placeholder = unit and datetime = unit and label_for = unit
   type srcset = unit and sizes = unit and media = unit and target = unit and download = unit and ping = unit
   type data_value = unit and citation = unit
+  type aligned_tag = unit
   type integrity = unit and blocking = unit and use_map = unit and is_map = unit and controls = unit
   type ordered_list = unit and item_value = unit
   type list_start = unit and reversed = unit and is_open = unit and span = unit
@@ -1580,6 +1587,7 @@ struct
 
   type 'base basic = 'base * unit
   type global_attrs = (unit, unit * unit, optional) attributes
+  type 'placement aligned_attrs = (aligned_tag, 'placement, optional) attributes
   type math_attrs = ((math_display * alt_text * math_namespace * display_style) basic,
                      unit * unit, optional) attributes
   type time_attrs = ((datetime * unit * unit * unit) basic, unit * unit, optional) attributes
@@ -1850,6 +1858,7 @@ struct
   fun autocomplete setting = attr "autocomplete" (case setting of On => "on" | Off => "off")
   val placeholder = attr "placeholder"
   val value = attr "value"
+  val alignRight = attr "align" "right"
   val cite = attr "cite"
   val datetime = attr "datetime"
   val labelFor = attr "for"
@@ -2033,6 +2042,7 @@ struct
        fields)
 
     val globals = read []
+    val aligned = read []
     val body = read []
     val dialog = read []
     val math = read []

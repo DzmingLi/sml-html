@@ -16,6 +16,24 @@
         "type": "github"
       }
     },
+    "mlton-nix": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1798601552,
+        "narHash": "sha256-zC0O89HRK3eFib0T4Wi+DbLs1bppedCVYJG9rTzZ0/Q=",
+        "owner": "DzmingLi",
+        "repo": "mlton-nix",
+        "rev": "ffe5fbc841e1b56bdbe5fdb8747467f2e0b9f28c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DzmingLi",
+        "repo": "mlton-nix",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797460341,
@@ -35,7 +53,11 @@
     "root": {
       "inputs": {
         "calendar": "calendar",
-        "nixpkgs": "nixpkgs"
+        "mlton-nix": "mlton-nix",
+        "nixpkgs": [
+          "mlton-nix",
+          "nixpkgs"
+        ]
       }
     }
   },

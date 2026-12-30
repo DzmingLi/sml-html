@@ -1,5 +1,6 @@
 .cm/
 /example
+/result
 *~
 /html.g.sml
 /html.l.sml

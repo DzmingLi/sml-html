@@ -4,7 +4,18 @@
 The ~html~ library for Standard ML targets the [[https://html.spec.whatwg.org/multipage/][HTML Living Standard]]. Use it to build, parse, inspect, and render HTML. 
 The compiler checks element placement and attribute combinations. The parser uses ML-ULex, ML-Antlr, and the ML-LPT runtime to build the same typed nodes. The printer escapes text and leaves the interpretation of attribute values to the browser.
 
-The library depends on [[https://github.com/DzmingLi/Calendar][Calendar]]. Keep the two checkouts side by side as ~sml-html/~ and ~Calendar/~. Both build files expose the same ~Calendar~ structure used by [[*Typed input values][date and time inputs]].
+The library depends on [[https://github.com/DzmingLi/Calendar][Calendar]]. For manual builds, keep the two checkouts side by side as ~sml-html/~ and ~Calendar/~. Both build files expose the same ~Calendar~ structure used by [[*Typed input values][date and time inputs]].
+
+* MLton with Nix
+
+Run these commands from the library checkout. Nix fetches a pinned Calendar revision and runs ML-ULex and ML-Antlr. No sibling checkout or generated files are needed.
+
+#+begin_src sh
+nix-build
+mlton -stop tc result/sml-html/example.mlb
+#+end_src
+
+To work on both libraries locally, use ~nix-build --arg calendarSrc ../Calendar~. To depend on the library from another Nix expression, use ~html = import ../sml-html { inherit pkgs; };~ and pass ~-mlb-path-var "HTML ${html}/sml-html"~ to MLton. In your MLB file, import ~$(HTML)/html-lib.mlb~.
 
 * Scope
 

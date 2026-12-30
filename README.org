@@ -8,14 +8,17 @@ The library depends on [[https://github.com/DzmingLi/Calendar][Calendar]]. For m
 
 * MLton with Nix
 
-Run these commands from the library checkout. Nix fetches a pinned Calendar revision and runs ML-ULex and ML-Antlr. No sibling checkout or generated files are needed.
+The flake locks Calendar and nixpkgs and runs ML-ULex and ML-Antlr. No sibling checkout or generated files are needed.
 
 #+begin_src sh
-nix-build
-mlton -stop tc result/sml-html/example.mlb
+nix build             # result/sml-html/html-lib.mlb and result/Calendar
+nix run .#example     # compile and run the example
+nix develop           # shell with MLton and SML/NJ
 #+end_src
 
-To work on both libraries locally, use ~nix-build --arg calendarSrc ../Calendar~. To depend on the library from another Nix expression, use ~html = import ../sml-html { inherit pkgs; };~ and pass ~-mlb-path-var "HTML ${html}/sml-html"~ to MLton. In your MLB file, import ~$(HTML)/html-lib.mlb~.
+Use ~nix build --override-input calendar ../Calendar~ to test local Calendar changes without editing ~flake.lock~. Run ~nix flake update calendar~ to update the pin.
+
+In a downstream flake, declare ~inputs.html.url = "github:DzmingLi/sml-html";~. Pass ~-mlb-path-var "HTML ${html.packages.${system}.default}/sml-html"~ to MLton and import ~$(HTML)/html-lib.mlb~ in your MLB file.
 
 * Scope
 
